@@ -9,7 +9,7 @@
 :root{
   --ink:#141210;
   --paper:#faf7f2;
-  --paper-dim:#f1ece3;     
+  --paper-dim:#f1ece3;
   --ember-1:#8f1b12;
   --ember-2:#e0430e;
   --ember-3:#f79b1e;
@@ -17,8 +17,9 @@
   --line:#e4dccb;
   --muted:#7a7469;
 }
-*{box-sizing:border-box;}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;color-adjust:exact;}
 html,body{margin:0;padding:0;background:var(--paper-dim);font-family:'Inter',system-ui,sans-serif;color:var(--ink);}
+@page{size:A4;margin:0;}
 h1,h2,h3,.display{font-family:'Bebas Neue',Impact,sans-serif;letter-spacing:.03em;}
 
 /* ===== APP SHELL ===== */
@@ -54,7 +55,7 @@ h1,h2,h3,.display{font-family:'Bebas Neue',Impact,sans-serif;letter-spacing:.03e
 /* ===== PREVIEW ===== */
 .preview-wrap{padding:34px;display:flex;justify-content:center;}
 .doc{width:794px;background:var(--paper);box-shadow:0 10px 40px rgba(0,0,0,.15);}
-.page{position:relative;min-height:1123px;padding:64px 58px;overflow:hidden;page-break-after:always;}
+.page{position:relative;height:1123px;padding:64px 58px;overflow:hidden;page-break-after:always;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact;color-adjust:exact;}
 .watermark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.05;pointer-events:none;z-index:0;}
 .watermark img{width:70%;}
 .page > *{position:relative;z-index:1;}
@@ -126,7 +127,7 @@ h1,h2,h3,.display{font-family:'Bebas Neue',Impact,sans-serif;letter-spacing:.03e
 
 /* ===== Cover logo (prominent, replaces watermark on cover) ===== */
 .cover-logo{margin-bottom:56px;}
-.cover-logo img{width:280px;filter:brightness(0) invert(1);opacity:.96;}
+.cover-logo img{width:320px;display:block;}
 
 /* ===== Pricing comparison grid (doc) ===== */
 .tier-grid-doc{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px;}
@@ -511,9 +512,6 @@ function renderDoc(){
 function renderAll(){ renderPanel(); renderDoc(); }
 renderAll();
 
-
-
-  
 </script>
 </body>
 </html>
