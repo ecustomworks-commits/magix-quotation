@@ -158,8 +158,8 @@ h1,h2,h3,.display{font-family:'Bebas Neue',Impact,sans-serif;letter-spacing:.03e
 .custom-svc-card p{font-size:12px;color:var(--muted);line-height:1.55;margin:0;}
 
 /* ===== Top nav (Builder / History) ===== */
-.topnav{display:flex;gap:8px;margin-bottom:16px;}
-.nav-btn{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:9px 6px;font-weight:700;font-size:12.5px;cursor:pointer;color:var(--muted);}
+.topnav{display:flex;gap:6px;margin-bottom:16px;}
+.nav-btn{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:8px 4px;font-weight:700;font-size:11px;cursor:pointer;color:var(--muted);white-space:nowrap;}
 .nav-btn.active{border-color:var(--ember-2);background:linear-gradient(135deg,#fff3ec,#ffe6d7);color:var(--ember-1);}
 .nav-count{background:var(--ember-2);color:#fff;border-radius:20px;font-size:10px;padding:1px 6px;margin-left:3px;}
 .btn-save{width:100%;margin-top:22px;background:#fff;border:1.5px solid var(--mint);color:var(--mint);border-radius:8px;padding:12px;font-weight:700;font-size:13.5px;cursor:pointer;}
@@ -203,8 +203,35 @@ h1,h2,h3,.display{font-family:'Bebas Neue',Impact,sans-serif;letter-spacing:.03e
 .btn-load{flex:1;border:none;background:var(--ink);color:#fff;border-radius:7px;padding:9px;font-weight:700;font-size:12.5px;cursor:pointer;}
 .btn-del{border:1.5px solid #f0c9c5;background:#fff;color:#b91c1c;border-radius:7px;padding:9px 14px;font-weight:700;font-size:12.5px;cursor:pointer;}
 
+/* ===== Platform chips (used in doc pricing cards) ===== */
+.tier-platforms{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);}
+.plat-chip{font-size:10px;font-weight:700;background:var(--paper-dim);color:#5a5346;border-radius:20px;padding:3px 9px;}
+
+/* ===== Packages tab: editable comparison cards ===== */
+.pkg-editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.pkg-edit-card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:18px;position:relative;}
+.pkg-edit-card.featured{border-color:var(--ember-2);box-shadow:0 6px 22px rgba(224,67,14,.14);}
+.pkg-selected-tag{position:absolute;top:-11px;right:14px;background:var(--ember-2);color:#fff;font-size:10px;font-weight:800;padding:4px 10px;border-radius:20px;letter-spacing:.05em;text-transform:uppercase;}
+.pkg-edit-top{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.pkg-label-input{flex:1;font-family:'Bebas Neue';font-size:22px;letter-spacing:.02em;border:none;border-bottom:2px solid var(--line);padding:4px 2px;background:transparent;color:var(--ink);}
+.pkg-label-input:focus{outline:none;border-color:var(--ember-2);}
+.pkg-del{cursor:pointer;color:#b91c1c;font-weight:800;font-size:15px;padding:2px 6px;border-radius:6px;}
+.pkg-del:hover{background:#fde2e1;}
+.pkg-final-preview{background:var(--paper-dim);border-radius:8px;padding:8px 12px;margin:4px 0 12px;font-size:13px;}
+.pkg-final-preview b{font-size:18px;color:var(--ember-1);font-family:'Inter';}
+.pkg-final-preview small{color:var(--muted);}
+.pkg-total-posts{font-size:12px;color:var(--muted);margin:6px 0 10px;}
+.pkg-total-posts b{color:var(--ink);}
+.pkg-feat-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 8px;}
+.pkg-feat-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;padding-right:2px;}
+.pkg-feat-row{display:flex;align-items:center;gap:6px;}
+.pkg-feat-row input[type=text]{flex:1;border:1px solid #e4dccb;border-radius:6px;padding:6px 8px;font-size:12px;font-family:'Inter';background:#fdfcfa;}
+.pkg-feat-row input[type=checkbox]{flex-shrink:0;}
+.pkg-feat-rm{cursor:pointer;color:var(--muted);font-size:12px;padding:2px 5px;flex-shrink:0;}
+.pkg-feat-rm:hover{color:#b91c1c;}
+
 @media print{
-  .hist-list,.hist-empty,.topnav,.hist-stats{display:none !important;}
+  .hist-list,.hist-empty,.topnav,.hist-stats,.pkg-editor-grid{display:none !important;}
   body{background:#fff;}
   .panel,.preview-wrap{padding:0;}
   .app{display:block;}
@@ -225,11 +252,21 @@ const LOGOS = JSON.parse(document.getElementById('logo-data').textContent);
 
 // ---- Package tiers: now each carries its own editable price + discount ----
 const TIER_ORDER = ["basic","standard","premium","annual"];
+const DEFAULT_FEATURES = [
+  "Cover / Header Images","Social Media Content Writing","Detailed Advertising",
+  "Increase in Likes & Followers","Sharing in Relevant Groups","Responding to Comments & Replies",
+  "Responding to DMs & Mentions","Relevant Hashtag Strategy","Participation in Trending Topics",
+  "Monthly Progress Report",
+].map(text => ({ text, on:true }));
 const TIER_DEFAULTS = {
-  basic:    { label:"Basic",          duration:"1 Month",  reels:10, creatives:5,  price:15000, discount:0,  videoShoot:true,  monthlyReport:true, strategyCalls:false, adsManagement:false, festivalCreative:false, tag:"" },
-  standard: { label:"Standard",       duration:"3 Months", reels:30, creatives:15, price:20000, discount:5,  videoShoot:true,  monthlyReport:true, strategyCalls:false, adsManagement:true,  festivalCreative:true,  tag:"Most Popular" },
-  premium:  { label:"Premium",        duration:"6 Months", reels:60, creatives:30, price:25000, discount:10, videoShoot:true,  monthlyReport:true, strategyCalls:true,  adsManagement:true,  festivalCreative:true,  tag:"Best Value" },
-  annual:   { label:"Premium Annual", duration:"1 Year",   reels:120,creatives:60, price:30000, discount:10, videoShoot:true,  monthlyReport:true, strategyCalls:true,  adsManagement:true,  festivalCreative:true,  tag:"" },
+  basic:    { label:"Basic",          duration:"Monthly", reels:10, creatives:5,  price:15000, discount:0,
+              platforms:["Instagram","Facebook","YouTube"], features: JSON.parse(JSON.stringify(DEFAULT_FEATURES)), tag:"" },
+  standard: { label:"Standard",       duration:"Monthly", reels:12, creatives:10, price:20000, discount:5,
+              platforms:["Instagram","Facebook","YouTube","Google Business Profile"], features: JSON.parse(JSON.stringify(DEFAULT_FEATURES)), tag:"Most Popular" },
+  premium:  { label:"Premium",        duration:"Monthly", reels:15, creatives:15, price:25000, discount:10,
+              platforms:["Instagram","Facebook","YouTube","Google Business Profile","LinkedIn"], features: JSON.parse(JSON.stringify(DEFAULT_FEATURES)), tag:"Best Value" },
+  annual:   { label:"Premium Annual", duration:"Yearly",  reels:24, creatives:20, price:30000, discount:10,
+              platforms:["Instagram","Facebook","YouTube","Google Business Profile","LinkedIn"], features: JSON.parse(JSON.stringify(DEFAULT_FEATURES)), tag:"" },
 };
 
 const SERVICES = [
@@ -288,12 +325,15 @@ let state = {
   status: "Draft",
   notes: "",
   quotationId: null,
+  packageOrder: [...TIER_ORDER],
+  includeComparisonTable: false,
   tiers: JSON.parse(JSON.stringify(TIER_DEFAULTS)),
   services: JSON.parse(JSON.stringify(SERVICES)),
   clauses: JSON.parse(JSON.stringify(CLAUSE_LIBRARY)),
   customClauses: [],
   customServices: [
-    { name:"Professional Camera + Drone Shoot", desc:"One-day on-location shoot with professional camera & drone coverage.", price:20000 },
+    { name:"Website Development", desc:"Starting price — final quote depends on scope and number of pages.", price:15000 },
+    { name:"Bulk SMS", desc:"Promotional/transactional SMS — priced per message sent.", price:0.5 },
   ],
   selectedLogos: ["Sahyadri_Hospital","PESHWA","Neocare_Hospital","NTM","Benson_Agro","UnAcademy","Baif","Reliable"],
 };
@@ -422,6 +462,7 @@ function renderPanel(){
     <div class="topnav">
       <button class="nav-btn ${currentView==='builder'?'active':''}" id="nav-builder">🧾 Builder</button>
       <button class="nav-btn ${currentView==='history'?'active':''}" id="nav-history">📋 History <span class="nav-count">${history.length}</span></button>
+      <button class="nav-btn ${currentView==='packages'?'active':''}" id="nav-packages">📦 Packages <span class="nav-count">${state.packageOrder.length}</span></button>
     </div>`;
 
   if(currentView === 'history'){
@@ -437,13 +478,19 @@ function renderPanel(){
     `;
     document.getElementById('nav-builder').onclick = () => { currentView='builder'; renderAll(); };
     document.getElementById('nav-history').onclick = () => { currentView='history'; renderAll(); };
+    document.getElementById('nav-packages').onclick = () => { currentView='packages'; renderAll(); };
     document.getElementById('btn-newquote').onclick = () => {
       if(!confirm("Start a new blank quotation? Unsaved changes to the current one will be lost (saved quotations in History are safe).")) return;
       const freshTiers = JSON.parse(JSON.stringify(TIER_DEFAULTS));
       state = { clientName:"", companyName:"", clientAddress:"", generatedBy: state.generatedBy, date:new Date().toISOString().slice(0,10),
         validDays:15, showPackages:true, selectedPackage:"standard", status:"Draft", notes:"", quotationId:null,
+        packageOrder:[...TIER_ORDER], includeComparisonTable:false,
         tiers: freshTiers, services: JSON.parse(JSON.stringify(SERVICES)), clauses: JSON.parse(JSON.stringify(CLAUSE_LIBRARY)),
-        customClauses:[], customServices:[], selectedLogos: [] };
+        customServices:[
+          { name:"Website Development", desc:"Starting price — final quote depends on scope and number of pages.", price:15000 },
+          { name:"Bulk SMS", desc:"Promotional/transactional SMS — priced per message sent.", price:0.5 },
+        ],
+        customClauses:[], selectedLogos: [] };
       currentView = 'builder';
       renderAll();
     };
@@ -451,11 +498,42 @@ function renderPanel(){
     return;
   }
 
-  const tierBlocks = TIER_ORDER.map(k => {
+  if(currentView === 'packages'){
+    p.innerHTML = `
+      ${navHtml}
+      <h2>Package Library</h2>
+      <div class="sub">${state.packageOrder.length} package${state.packageOrder.length===1?'':'s'} — edit directly in the cards →</div>
+      <label class="chk-item" style="margin-top:14px;"><input type="checkbox" id="f-includecomp2" ${state.includeComparisonTable?'checked':''}> <span>Include this comparison table when generating the quotation PDF</span></label>
+      <button class="btn-add-svc" id="btn-addpkg" style="margin-top:16px;">+ Add New Package</button>
+      <div class="notes" style="margin-top:18px;">
+        <ul>
+          <li>Edit price, discount, reels, creatives, platforms and feature checklist directly on each card.</li>
+          <li>Platforms: comma-separated (e.g. Instagram, Facebook, YouTube).</li>
+          <li>Toggle a feature off to exclude it from that package only — it stays in the others.</li>
+          <li>Changes here also update the package options in the Builder tab automatically.</li>
+        </ul>
+      </div>
+    `;
+    document.getElementById('nav-builder').onclick = () => { currentView='builder'; renderAll(); };
+    document.getElementById('nav-history').onclick = () => { currentView='history'; renderAll(); };
+    document.getElementById('nav-packages').onclick = () => { currentView='packages'; renderAll(); };
+    document.getElementById('f-includecomp2').onchange = e => { state.includeComparisonTable = e.target.checked; };
+    document.getElementById('btn-addpkg').onclick = () => {
+      const id = "pkg_" + Date.now().toString(36);
+      state.tiers[id] = { label:"New Package", duration:"Monthly", reels:0, creatives:0, price:0, discount:0,
+        platforms:["Instagram"], features: JSON.parse(JSON.stringify(DEFAULT_FEATURES)), tag:"" };
+      state.packageOrder.push(id);
+      renderAll();
+    };
+    return;
+  }
+
+  const tierBlocks = state.packageOrder.map(k => {
     const t = state.tiers[k];
+    if(!t) return '';
     return `
     <div class="tier-block">
-      <div class="tier-block-head">${t.label} <span>${t.duration}</span></div>
+      <div class="tier-block-head">${t.label} <span>${t.duration||''}</span></div>
       <div class="row2">
         <div class="field"><label>Reels/mo</label><input type="number" data-tf="${k}:reels" value="${t.reels}"></div>
         <div class="field"><label>Creatives/mo</label><input type="number" data-tf="${k}:creatives" value="${t.creatives}"></div>
@@ -506,13 +584,14 @@ function renderPanel(){
     <div class="section-title">Package Plans <label style="float:right;font-weight:600;text-transform:none;font-size:11.5px;color:var(--ink);"><input type="checkbox" id="f-showpkg" ${state.showPackages?'checked':''}> Include in quotation</label></div>
     <div class="row2">
       <div class="field"><label>Package Offered (for tracking)</label>
-        <select id="f-selpkg">${TIER_ORDER.map(k=>`<option value="${k}" ${state.selectedPackage===k?'selected':''}>${state.tiers[k].label}</option>`).join('')}</select>
+        <select id="f-selpkg">${state.packageOrder.map(k=>`<option value="${k}" ${state.selectedPackage===k?'selected':''}>${state.tiers[k].label}</option>`).join('')}</select>
       </div>
       <div class="field"><label>Status</label>
         <select id="f-status">${["Draft","Sent","Approved","Rejected"].map(s=>`<option value="${s}" ${state.status===s?'selected':''}>${s}</option>`).join('')}</select>
       </div>
     </div>
     ${tierBlocks}
+    <label class="chk-item" style="margin:8px 0 4px;"><input type="checkbox" id="f-includecomp" ${state.includeComparisonTable?'checked':''}> <span>Include full <b>Package Comparison</b> page in this quotation (right after cover page) — manage package details in the <b>📦 Packages</b> tab</span></label>
 
     <div class="section-title">Custom / One-Off Services <span style="font-weight:500;text-transform:none;color:var(--muted);">(not linked to any package)</span></div>
     <div id="custom-svc-list">${customSvcRows}</div>
@@ -549,6 +628,7 @@ function renderPanel(){
   document.getElementById('f-status').onchange = e => { state.status = e.target.value; };
   document.getElementById('f-notes').oninput = e => { state.notes = e.target.value; };
   document.getElementById('f-showpkg').onchange = e => { state.showPackages = e.target.checked; renderDoc(); };
+  document.getElementById('f-includecomp').onchange = e => { state.includeComparisonTable = e.target.checked; renderDoc(); };
 
   document.querySelectorAll('[data-tf]').forEach(el => el.oninput = e => {
     const [tier, field] = el.dataset.tf.split(':');
@@ -589,6 +669,7 @@ function renderPanel(){
 
   document.getElementById('nav-builder').onclick = () => { currentView='builder'; renderAll(); };
   document.getElementById('nav-history').onclick = () => { currentView='history'; renderAll(); };
+  document.getElementById('nav-packages').onclick = () => { currentView='packages'; renderAll(); };
 
   document.getElementById('btn-save').onclick = () => {
     if(!state.clientName.trim()){ alert("Please enter a client name before saving."); return; }
@@ -670,10 +751,99 @@ function renderHistoryDoc(){
   document.querySelectorAll('[data-del]').forEach(el => el.onclick = e => { e.stopPropagation(); deleteHistoryRecord(el.dataset.del); });
 }
 
+function renderPackagesDoc(){
+  const d = document.getElementById('doc');
+  d.classList.add('doc-wide');
+
+  const cards = state.packageOrder.map(k => {
+    const t = state.tiers[k];
+    if(!t) return '';
+    const c = calcTier(t);
+    const totalPosts = (Number(t.reels)||0) + (Number(t.creatives)||0);
+    const featureRows = (t.features||[]).map((f,fi) => `
+      <div class="pkg-feat-row">
+        <input type="checkbox" data-pkfeat="${k}:${fi}:on" ${f.on?'checked':''}>
+        <input type="text" data-pkfeat="${k}:${fi}:text" value="${f.text}">
+        <span class="pkg-feat-rm" data-pkfeatrm="${k}:${fi}" title="Remove">✕</span>
+      </div>`).join('');
+
+    return `
+    <div class="pkg-edit-card ${k===state.selectedPackage?'featured':''}">
+      ${k===state.selectedPackage ? '<div class="pkg-selected-tag">Currently Offered</div>' : ''}
+      <div class="pkg-edit-top">
+        <input type="text" class="pkg-label-input" data-pk="${k}:label" value="${t.label}">
+        <span class="pkg-del" data-pkdel="${k}" title="Delete package">✕</span>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Tag / Badge</label><input type="text" data-pk="${k}:tag" value="${t.tag||''}" placeholder="e.g. Most Popular"></div>
+        <div class="field"><label>Billing</label><input type="text" data-pk="${k}:duration" value="${t.duration||''}" placeholder="Monthly"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Price (₹)</label><input type="number" data-pk="${k}:price" value="${t.price}"></div>
+        <div class="field"><label>Discount (%)</label><input type="number" data-pk="${k}:discount" value="${t.discount}"></div>
+      </div>
+      <div class="pkg-final-preview">${c.discount>0?`<span class="strike-sm">${fmtINR(c.price)}</span> `:''}<b>${fmtINR(c.final)}</b><small>/mo${c.discount>0?` • ${c.discount}% off`:''}</small></div>
+      <div class="row2">
+        <div class="field"><label>Reels</label><input type="number" data-pk="${k}:reels" value="${t.reels}"></div>
+        <div class="field"><label>Creatives</label><input type="number" data-pk="${k}:creatives" value="${t.creatives}"></div>
+      </div>
+      <div class="pkg-total-posts">Total Posts: <b>${totalPosts}</b>/mo</div>
+      <div class="field"><label>Platforms (comma-separated)</label><input type="text" data-pk="${k}:platformsRaw" value="${(t.platforms||[]).join(', ')}"></div>
+      <div class="pkg-feat-label">Feature Checklist</div>
+      <div class="pkg-feat-list">${featureRows}</div>
+      <div class="addclause"><input type="text" data-pkaddfeat="${k}" placeholder="Add a feature..."><button data-pkaddfeatbtn="${k}">Add</button></div>
+    </div>`;
+  }).join('');
+
+  d.innerHTML = `<div class="pkg-editor-grid">${cards}</div>`;
+
+  document.querySelectorAll('[data-pk]').forEach(el => {
+    const handler = e => {
+      const [k, field] = el.dataset.pk.split(':');
+      if(field === 'platformsRaw'){
+        state.tiers[k].platforms = e.target.value.split(',').map(s=>s.trim()).filter(Boolean);
+      } else {
+        state.tiers[k][field] = e.target.value;
+      }
+      renderDoc();
+    };
+    // These inputs live inside #doc itself (which gets fully re-rendered) — use
+    // 'change' (fires on blur/Enter) instead of 'input' so typing isn't interrupted
+    // by the re-render destroying/recreating the focused element mid-keystroke.
+    el.onchange = handler;
+  });
+  document.querySelectorAll('[data-pkfeat]').forEach(el => el.addEventListener(el.type==='checkbox'?'change':'input', e => {
+    const [k, fi, field] = el.dataset.pkfeat.split(':');
+    if(field === 'on') state.tiers[k].features[+fi].on = e.target.checked;
+    else state.tiers[k].features[+fi].text = e.target.value;
+    if(field==='on') renderDoc();
+  }));
+  document.querySelectorAll('[data-pkfeatrm]').forEach(el => el.onclick = () => {
+    const [k, fi] = el.dataset.pkfeatrm.split(':');
+    state.tiers[k].features.splice(+fi,1);
+    renderDoc();
+  });
+  document.querySelectorAll('[data-pkaddfeatbtn]').forEach(el => el.onclick = () => {
+    const k = el.dataset.pkaddfeatbtn;
+    const inp = document.querySelector(`[data-pkaddfeat="${k}"]`);
+    if(inp && inp.value.trim()){ state.tiers[k].features.push({text:inp.value.trim(), on:true}); renderDoc(); }
+  });
+  document.querySelectorAll('[data-pkdel]').forEach(el => el.onclick = () => {
+    const k = el.dataset.pkdel;
+    if(state.packageOrder.length <= 1){ alert("At least one package must remain."); return; }
+    if(!confirm(`Delete the "${state.tiers[k].label}" package? This cannot be undone.`)) return;
+    delete state.tiers[k];
+    state.packageOrder = state.packageOrder.filter(x=>x!==k);
+    if(state.selectedPackage === k) state.selectedPackage = state.packageOrder[0];
+    renderAll();
+  });
+}
+
 function renderDoc(){
   const d = document.getElementById('doc');
   d.classList.remove('doc-wide');
   if(currentView === 'history'){ renderHistoryDoc(); return; }
+  if(currentView === 'packages'){ renderPackagesDoc(); return; }
 
   const validUntil = new Date(state.date); validUntil.setDate(validUntil.getDate() + Number(state.validDays||0));
   const validStr = validUntil.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
@@ -682,25 +852,25 @@ function renderDoc(){
   const svcCards = state.services.filter(s=>s.on).map(s => `
     <div class="svc-card"><h3>${s.name}</h3><ul>${s.items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`).join('');
 
-  // ---- Pricing comparison cards (all 4 tiers) ----
-  const tierCards = TIER_ORDER.map(k => {
+  // ---- Pricing comparison cards (all packages, in current order) ----
+  const tierCards = state.packageOrder.map(k => {
     const t = state.tiers[k];
+    if(!t) return '';
     const c = calcTier(t);
+    const totalPosts = (Number(t.reels)||0) + (Number(t.creatives)||0);
     const specs = [
-      ["Reels/mo", t.reels],
-      ["Creatives/mo", t.creatives],
-      ["Video shoot", t.videoShoot ? "Yes" : "—"],
-      ["Monthly report", t.monthlyReport ? "Yes" : "—"],
-      ["Strategy calls", t.strategyCalls ? "Yes" : "—"],
-      ["Ads management", t.adsManagement ? "Yes" : "—"],
+      ["Total Posts/mo", totalPosts],
+      ["Reels", t.reels],
+      ["Creatives", t.creatives],
+      ["Platforms", (t.platforms||[]).length],
     ].map(([k2,v])=>`<div class="pspec"><span>${k2}</span><b>${v}</b></div>`).join('');
 
     return `
-    <div class="tier-card ${k==='premium'?'featured':''}">
+    <div class="tier-card ${k===state.selectedPackage?'featured':''}">
       ${t.tag ? `<div class="tier-badge">${t.tag}</div>` : ``}
       <div class="tier-card-head">
         <div class="tier-name display">${t.label}</div>
-        <div class="tier-dur">${t.duration}</div>
+        <div class="tier-dur">${t.duration||''}</div>
       </div>
       <div class="tier-pricing">
         ${c.discount > 0 ? `<div class="pline"><span>Original Price</span><b class="strike-sm">${fmtINR(c.price)}</b></div>
@@ -708,8 +878,18 @@ function renderDoc(){
         <div class="pfinal"><span>${c.discount>0?'Final Price':'Price'}</span><b>${fmtINR(c.final)}<small>/mo</small></b></div>
       </div>
       <div class="pspec-grid">${specs}</div>
+      <div class="tier-platforms">${(t.platforms||[]).map(pl=>`<span class="plat-chip">${pl}</span>`).join('')}</div>
     </div>`;
   }).join('');
+
+  const comparisonPage = state.includeComparisonTable ? `
+    <div class="page">
+      <div class="watermark"><img src="${LOGOS.MAGIX_production}"></div>
+      <div class="ph-eyebrow">Compare Our Packages</div>
+      <h2 class="ph-title display">Every Plan, Side By Side</h2>
+      <div class="tier-grid-doc">${tierCards}</div>
+      <div class="footer-brand"><span>MAGIX Production House</span><span>Proposal for ${state.clientName}</span></div>
+    </div>` : '';
 
   const packagesPage = state.showPackages ? `
     <div class="page">
@@ -757,6 +937,8 @@ function renderDoc(){
         <div>Valid Until <b>${validStr}</b></div>
       </div>
     </div>
+
+    ${comparisonPage}
 
     <div class="page">
       <div class="watermark"><img src="${LOGOS.MAGIX_production}"></div>
