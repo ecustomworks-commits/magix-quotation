@@ -157,7 +157,54 @@ h1,h2,h3,.display{font-family:'Bebas Neue',Impact,sans-serif;letter-spacing:.03e
 .csc-price{font-weight:800;font-size:15px;color:var(--ember-1);font-family:'Inter';}
 .custom-svc-card p{font-size:12px;color:var(--muted);line-height:1.55;margin:0;}
 
+/* ===== Top nav (Builder / History) ===== */
+.topnav{display:flex;gap:8px;margin-bottom:16px;}
+.nav-btn{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:9px 6px;font-weight:700;font-size:12.5px;cursor:pointer;color:var(--muted);}
+.nav-btn.active{border-color:var(--ember-2);background:linear-gradient(135deg,#fff3ec,#ffe6d7);color:var(--ember-1);}
+.nav-count{background:var(--ember-2);color:#fff;border-radius:20px;font-size:10px;padding:1px 6px;margin-left:3px;}
+.btn-save{width:100%;margin-top:22px;background:#fff;border:1.5px solid var(--mint);color:var(--mint);border-radius:8px;padding:12px;font-weight:700;font-size:13.5px;cursor:pointer;}
+.btn-save:hover{background:#eafbf0;}
+.field textarea#f-notes{min-height:70px;}
+
+/* ===== History sidebar stats ===== */
+.hist-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;}
+.hstat{border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;background:#fdfcfa;}
+.hstat b{display:block;font-size:19px;color:var(--ember-1);font-family:'Inter';}
+.hstat span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+
+/* ===== History doc area (right panel, wide list instead of A4 page) ===== */
+.doc-wide{width:100%;max-width:920px;background:transparent;box-shadow:none;}
+.hist-empty{background:#fff;border:1.5px dashed var(--line);border-radius:14px;padding:60px 40px;text-align:center;color:var(--muted);}
+.hist-empty h2{font-size:30px;color:var(--ink);margin-bottom:10px;}
+.hist-list{display:flex;flex-direction:column;gap:12px;}
+.hist-card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+.hist-row{display:grid;grid-template-columns:1fr auto auto 24px;gap:16px;align-items:center;padding:16px 20px;cursor:pointer;}
+.hc-name{font-weight:800;font-size:14.5px;display:flex;align-items:center;gap:8px;}
+.hc-sub{font-size:11.5px;color:var(--muted);margin-top:3px;}
+.hc-pkg{font-size:12.5px;font-weight:700;text-align:right;color:var(--ink);}
+.hc-pkg span{display:block;font-size:10.5px;font-weight:500;color:var(--muted);}
+.hc-price{font-size:16px;font-weight:800;color:var(--ember-1);font-family:'Inter';text-align:right;white-space:nowrap;}
+.hc-price span{display:block;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;}
+.hc-chevron{color:var(--muted);font-size:11px;}
+.status-badge{font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:.03em;}
+.status-draft{background:#eee;color:#666;}
+.status-sent{background:#dbeafe;color:#1d4ed8;}
+.status-approved{background:#dcfce7;color:#15803d;}
+.status-rejected{background:#fde2e1;color:#b91c1c;}
+.hist-detail{border-top:1px solid var(--line);padding:16px 20px 20px;background:#fdfcfa;}
+.hd-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 18px;margin-bottom:10px;}
+.hd-grid div{display:flex;flex-direction:column;font-size:11px;color:var(--muted);}
+.hd-grid b{font-size:13px;color:var(--ink);font-family:'Inter';margin-top:2px;}
+.hd-cs{font-size:12px;color:#4a463d;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:10px;}
+.hist-detail .field label{color:var(--muted);}
+.hist-detail select,.hist-detail textarea{width:100%;padding:8px 10px;border:1px solid #d8d2c4;border-radius:6px;font-family:'Inter';font-size:13px;background:#fff;}
+.hist-detail textarea{min-height:70px;resize:vertical;}
+.hd-actions{display:flex;gap:8px;margin-top:12px;}
+.btn-load{flex:1;border:none;background:var(--ink);color:#fff;border-radius:7px;padding:9px;font-weight:700;font-size:12.5px;cursor:pointer;}
+.btn-del{border:1.5px solid #f0c9c5;background:#fff;color:#b91c1c;border-radius:7px;padding:9px 14px;font-weight:700;font-size:12.5px;cursor:pointer;}
+
 @media print{
+  .hist-list,.hist-empty,.topnav,.hist-stats{display:none !important;}
   body{background:#fff;}
   .panel,.preview-wrap{padding:0;}
   .app{display:block;}
@@ -231,10 +278,16 @@ const CLAUSE_LIBRARY = [
 
 let state = {
   clientName: "Shodh Career Institute",
+  companyName: "",
   clientAddress: "Ashok Stambh, Nashik",
+  generatedBy: "",
   date: new Date().toISOString().slice(0,10),
   validDays: 15,
   showPackages: true,
+  selectedPackage: "standard",
+  status: "Draft",
+  notes: "",
+  quotationId: null,
   tiers: JSON.parse(JSON.stringify(TIER_DEFAULTS)),
   services: JSON.parse(JSON.stringify(SERVICES)),
   clauses: JSON.parse(JSON.stringify(CLAUSE_LIBRARY)),
@@ -244,6 +297,113 @@ let state = {
   ],
   selectedLogos: ["Sahyadri_Hospital","PESHWA","Neocare_Hospital","NTM","Benson_Agro","UnAcademy","Baif","Reliable"],
 };
+
+let currentView = "builder"; // "builder" | "history"
+let historySearch = "";
+let expandedHistoryId = null;
+
+// ---- Quotation History persistence (localStorage — per browser) ----
+const HISTORY_KEY = "magix_quotation_history_v1";
+
+function loadHistory(){
+  try{
+    const raw = localStorage.getItem(HISTORY_KEY);
+    if(!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  }catch(e){
+    console.error("History load failed, starting with empty list (existing data untouched in storage):", e);
+    return [];
+  }
+}
+function persistHistory(){
+  try{
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    return true;
+  }catch(e){
+    console.error("History save failed:", e);
+    alert("Could not save quotation history — your browser storage may be full or blocked.");
+    return false;
+  }
+}
+let history = loadHistory();
+
+function computeSummary(s){
+  const tier = s.tiers[s.selectedPackage] || s.tiers.standard;
+  const c = calcTier(tier);
+  const customTotal = (s.customServices||[]).reduce((sum,x)=>sum + (Number(x.price)||0), 0);
+  const packageFinal = s.showPackages ? c.final : 0;
+  return {
+    packageLabel: tier.label,
+    packagePrice: c.price,
+    discount: c.discount,
+    discAmt: c.discAmt,
+    finalQuotedPrice: c.final,
+    customTotal,
+    totalAmount: packageFinal + customTotal,
+  };
+}
+
+function saveCurrentToHistory(){
+  const now = new Date().toISOString();
+  const summary = computeSummary(state);
+  if(state.quotationId){
+    const idx = history.findIndex(h => h.id === state.quotationId);
+    if(idx >= 0){
+      history[idx] = { ...history[idx], clientName:state.clientName, companyName:state.companyName,
+        date:state.date, generatedBy:state.generatedBy, status:state.status, notes:state.notes,
+        ...summary, customServices: JSON.parse(JSON.stringify(state.customServices)),
+        updatedAt: now, snapshot: JSON.parse(JSON.stringify(state)) };
+      persistHistory();
+      return history[idx];
+    }
+  }
+  const record = {
+    id: "q_" + Date.now() + "_" + Math.random().toString(36).slice(2,7),
+    clientName: state.clientName, companyName: state.companyName, date: state.date,
+    generatedBy: state.generatedBy, status: state.status, notes: state.notes,
+    ...summary,
+    customServices: JSON.parse(JSON.stringify(state.customServices)),
+    createdAt: now, updatedAt: now,
+    snapshot: JSON.parse(JSON.stringify(state)),
+  };
+  state.quotationId = record.id;
+  history.unshift(record);
+  persistHistory();
+  return record;
+}
+
+function deleteHistoryRecord(id){
+  if(!confirm("Delete this saved quotation? This cannot be undone.")) return;
+  history = history.filter(h => h.id !== id);
+  persistHistory();
+  renderAll();
+}
+
+function loadHistoryRecord(id){
+  const rec = history.find(h => h.id === id);
+  if(!rec || !rec.snapshot) return;
+  state = JSON.parse(JSON.stringify(rec.snapshot));
+  state.quotationId = rec.id;
+  currentView = "builder";
+  renderAll();
+}
+
+function updateHistoryStatus(id, status){
+  const rec = history.find(h => h.id === id);
+  if(!rec) return;
+  rec.status = status;
+  rec.updatedAt = new Date().toISOString();
+  persistHistory();
+}
+
+function updateHistoryNote(id, note){
+  const rec = history.find(h => h.id === id);
+  if(!rec) return;
+  rec.notes = note;
+  rec.updatedAt = new Date().toISOString();
+  persistHistory();
+}
 
 function fmtINR(n){ return "₹" + Number(n||0).toLocaleString("en-IN"); }
 
@@ -257,6 +417,39 @@ function calcTier(t){
 
 function renderPanel(){
   const p = document.getElementById('panel');
+
+  const navHtml = `
+    <div class="topnav">
+      <button class="nav-btn ${currentView==='builder'?'active':''}" id="nav-builder">🧾 Builder</button>
+      <button class="nav-btn ${currentView==='history'?'active':''}" id="nav-history">📋 History <span class="nav-count">${history.length}</span></button>
+    </div>`;
+
+  if(currentView === 'history'){
+    p.innerHTML = `
+      ${navHtml}
+      <h2>Quotation History</h2>
+      <div class="sub">${history.length} saved quotation${history.length===1?'':'s'}</div>
+      <div class="field" style="margin-top:14px;"><label>Search</label><input type="text" id="f-hsearch" placeholder="Search by client or company..." value="${historySearch}"></div>
+      <div class="hist-stats">
+        ${["Draft","Sent","Approved","Rejected"].map(st => `<div class="hstat"><b>${history.filter(h=>h.status===st).length}</b><span>${st}</span></div>`).join('')}
+      </div>
+      <button class="btn-add-svc" id="btn-newquote" style="margin-top:16px;">+ New Quotation</button>
+    `;
+    document.getElementById('nav-builder').onclick = () => { currentView='builder'; renderAll(); };
+    document.getElementById('nav-history').onclick = () => { currentView='history'; renderAll(); };
+    document.getElementById('btn-newquote').onclick = () => {
+      if(!confirm("Start a new blank quotation? Unsaved changes to the current one will be lost (saved quotations in History are safe).")) return;
+      const freshTiers = JSON.parse(JSON.stringify(TIER_DEFAULTS));
+      state = { clientName:"", companyName:"", clientAddress:"", generatedBy: state.generatedBy, date:new Date().toISOString().slice(0,10),
+        validDays:15, showPackages:true, selectedPackage:"standard", status:"Draft", notes:"", quotationId:null,
+        tiers: freshTiers, services: JSON.parse(JSON.stringify(SERVICES)), clauses: JSON.parse(JSON.stringify(CLAUSE_LIBRARY)),
+        customClauses:[], customServices:[], selectedLogos: [] };
+      currentView = 'builder';
+      renderAll();
+    };
+    document.getElementById('f-hsearch').oninput = e => { historySearch = e.target.value; renderDoc(); };
+    return;
+  }
 
   const tierBlocks = TIER_ORDER.map(k => {
     const t = state.tiers[k];
@@ -296,18 +489,29 @@ function renderPanel(){
     </div>`).join('');
 
   p.innerHTML = `
+    ${navHtml}
     <h2>Quotation Builder</h2>
     <div class="sub">MAGIX Production House</div>
 
     <div class="section-title">Client Details</div>
-    <div class="field"><label>Client / Business Name</label><input type="text" id="f-name" value="${state.clientName}"></div>
+    <div class="field"><label>Client / Contact Name</label><input type="text" id="f-name" value="${state.clientName}"></div>
+    <div class="field"><label>Company Name</label><input type="text" id="f-company" value="${state.companyName||''}"></div>
     <div class="field"><label>Location</label><input type="text" id="f-address" value="${state.clientAddress}"></div>
     <div class="row2">
       <div class="field"><label>Quotation Date</label><input type="date" id="f-date" value="${state.date}"></div>
       <div class="field"><label>Valid For (days)</label><input type="number" id="f-valid" value="${state.validDays}"></div>
     </div>
+    <div class="field"><label>Generated By</label><input type="text" id="f-genby" placeholder="Your name" value="${state.generatedBy||''}"></div>
 
     <div class="section-title">Package Plans <label style="float:right;font-weight:600;text-transform:none;font-size:11.5px;color:var(--ink);"><input type="checkbox" id="f-showpkg" ${state.showPackages?'checked':''}> Include in quotation</label></div>
+    <div class="row2">
+      <div class="field"><label>Package Offered (for tracking)</label>
+        <select id="f-selpkg">${TIER_ORDER.map(k=>`<option value="${k}" ${state.selectedPackage===k?'selected':''}>${state.tiers[k].label}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>Status</label>
+        <select id="f-status">${["Draft","Sent","Approved","Rejected"].map(s=>`<option value="${s}" ${state.status===s?'selected':''}>${s}</option>`).join('')}</select>
+      </div>
+    </div>
     ${tierBlocks}
 
     <div class="section-title">Custom / One-Off Services <span style="font-weight:500;text-transform:none;color:var(--muted);">(not linked to any package)</span></div>
@@ -328,13 +532,22 @@ function renderPanel(){
       <button id="btn-addclause">Add</button>
     </div>
 
+    <div class="section-title">Internal Notes <span style="font-weight:500;text-transform:none;color:var(--muted);">(not shown to client)</span></div>
+    <div class="field"><textarea id="f-notes" placeholder="Client requirements, negotiation details, follow-up reminders...">${state.notes||''}</textarea></div>
+
+    <button class="btn-save" id="btn-save">💾 Save to History</button>
     <button class="btn-print" id="btn-print">Download / Print PDF</button>
   `;
 
   document.getElementById('f-name').oninput = e => { state.clientName = e.target.value; renderDoc(); };
+  document.getElementById('f-company').oninput = e => { state.companyName = e.target.value; renderDoc(); };
   document.getElementById('f-address').oninput = e => { state.clientAddress = e.target.value; renderDoc(); };
   document.getElementById('f-date').oninput = e => { state.date = e.target.value; renderDoc(); };
   document.getElementById('f-valid').oninput = e => { state.validDays = e.target.value; renderDoc(); };
+  document.getElementById('f-genby').oninput = e => { state.generatedBy = e.target.value; };
+  document.getElementById('f-selpkg').onchange = e => { state.selectedPackage = e.target.value; };
+  document.getElementById('f-status').onchange = e => { state.status = e.target.value; };
+  document.getElementById('f-notes').oninput = e => { state.notes = e.target.value; };
   document.getElementById('f-showpkg').onchange = e => { state.showPackages = e.target.checked; renderDoc(); };
 
   document.querySelectorAll('[data-tf]').forEach(el => el.oninput = e => {
@@ -374,11 +587,94 @@ function renderPanel(){
     renderAll();
   };
 
+  document.getElementById('nav-builder').onclick = () => { currentView='builder'; renderAll(); };
+  document.getElementById('nav-history').onclick = () => { currentView='history'; renderAll(); };
+
+  document.getElementById('btn-save').onclick = () => {
+    if(!state.clientName.trim()){ alert("Please enter a client name before saving."); return; }
+    saveCurrentToHistory();
+    renderAll();
+    const btn = document.getElementById('btn-save');
+    if(btn){ const orig = btn.textContent; btn.textContent = "✓ Saved"; setTimeout(()=>{ if(btn.isConnected) btn.textContent = orig; }, 1400); }
+  };
+
   document.getElementById('btn-print').onclick = () => window.print();
+}
+
+function renderHistoryDoc(){
+  const d = document.getElementById('doc');
+  d.classList.add('doc-wide');
+
+  const q = historySearch.trim().toLowerCase();
+  const rows = history.filter(h => !q || (h.clientName||'').toLowerCase().includes(q) || (h.companyName||'').toLowerCase().includes(q));
+
+  if(!history.length){
+    d.innerHTML = `<div class="hist-empty">
+      <h2 class="display">No Saved Quotations Yet</h2>
+      <p>Build a quotation on the left, then hit <b>"Save to History"</b> — it'll show up here with full client, package, pricing and notes tracking.</p>
+    </div>`;
+    return;
+  }
+  if(!rows.length){
+    d.innerHTML = `<div class="hist-empty"><h2 class="display">No Matches</h2><p>No saved quotations match "${historySearch}".</p></div>`;
+    return;
+  }
+
+  d.innerHTML = `<div class="hist-list">${rows.map(h => {
+    const dateStr = h.date ? new Date(h.date).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+    const updatedStr = h.updatedAt ? new Date(h.updatedAt).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+    const open = expandedHistoryId === h.id;
+    return `
+    <div class="hist-card">
+      <div class="hist-row" data-toggle="${h.id}">
+        <div class="hc-main">
+          <div class="hc-name">${h.clientName || '(untitled)'} <span class="status-badge status-${(h.status||'Draft').toLowerCase()}">${h.status||'Draft'}</span></div>
+          <div class="hc-sub">${h.companyName ? h.companyName+' • ' : ''}${dateStr}${h.generatedBy ? ' • by '+h.generatedBy : ''}</div>
+        </div>
+        <div class="hc-pkg">${h.packageLabel||'—'}<span>${h.discount?`${h.discount}% off`:'no discount'}</span></div>
+        <div class="hc-price">${fmtINR(h.totalAmount)}<span>total</span></div>
+        <div class="hc-chevron">${open?'▲':'▼'}</div>
+      </div>
+      ${open ? `
+      <div class="hist-detail">
+        <div class="hd-grid">
+          <div><span>Package Price</span><b>${fmtINR(h.packagePrice)}</b></div>
+          <div><span>Discount</span><b>${h.discount||0}% (− ${fmtINR(h.discAmt)})</b></div>
+          <div><span>Final Quoted Price</span><b>${fmtINR(h.finalQuotedPrice)}</b></div>
+          <div><span>Custom Services Total</span><b>${fmtINR(h.customTotal)}</b></div>
+          <div><span>Total Amount</span><b>${fmtINR(h.totalAmount)}</b></div>
+          <div><span>Last Updated</span><b>${updatedStr}</b></div>
+        </div>
+        ${h.customServices && h.customServices.length ? `<div class="hd-cs"><b>Custom Services:</b> ${h.customServices.map(c=>`${c.name} (${fmtINR(c.price)})`).join(', ')}</div>` : ''}
+        <div class="field" style="margin-top:10px;"><label>Status</label>
+          <select data-hstatus="${h.id}">${["Draft","Sent","Approved","Rejected"].map(s=>`<option value="${s}" ${h.status===s?'selected':''}>${s}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>Notes</label><textarea data-hnote="${h.id}" placeholder="Client requirements, negotiation details, follow-ups...">${h.notes||''}</textarea></div>
+        <div class="hd-actions">
+          <button class="btn-load" data-load="${h.id}">Load in Builder</button>
+          <button class="btn-del" data-del="${h.id}">Delete</button>
+        </div>
+      </div>` : ''}
+    </div>`;
+  }).join('')}</div>`;
+
+  document.querySelectorAll('[data-toggle]').forEach(el => el.onclick = () => {
+    const id = el.dataset.toggle;
+    expandedHistoryId = (expandedHistoryId === id) ? null : id;
+    renderDoc();
+  });
+  document.querySelectorAll('[data-hstatus]').forEach(el => el.onclick = e => e.stopPropagation());
+  document.querySelectorAll('[data-hstatus]').forEach(el => el.onchange = e => { updateHistoryStatus(el.dataset.hstatus, e.target.value); renderDoc(); });
+  document.querySelectorAll('[data-hnote]').forEach(el => { el.onclick = e => e.stopPropagation(); el.oninput = e => updateHistoryNote(el.dataset.hnote, e.target.value); });
+  document.querySelectorAll('[data-load]').forEach(el => el.onclick = e => { e.stopPropagation(); loadHistoryRecord(el.dataset.load); });
+  document.querySelectorAll('[data-del]').forEach(el => el.onclick = e => { e.stopPropagation(); deleteHistoryRecord(el.dataset.del); });
 }
 
 function renderDoc(){
   const d = document.getElementById('doc');
+  d.classList.remove('doc-wide');
+  if(currentView === 'history'){ renderHistoryDoc(); return; }
+
   const validUntil = new Date(state.date); validUntil.setDate(validUntil.getDate() + Number(state.validDays||0));
   const validStr = validUntil.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
   const dateStr = new Date(state.date).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
